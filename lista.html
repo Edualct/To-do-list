@@ -1,0 +1,151 @@
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Tarefas - To-Do List</title>
+    <!-- Carrega o Tailwind CSS CDN (para classes utilitárias) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Link para o arquivo CSS customizado usando Thymeleaf -->
+    <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+
+<body class="p-4 md:p-8">
+
+    <!-- Navegação / Header -->
+    <header class="mb-8 flex justify-between items-center bg-white p-4 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-extrabold text-blue-700">📋 Minhas Tarefas</h1>
+
+        <!-- Informações do Usuário e Logout -->
+        <div class="flex items-center space-x-4">
+            <span class="text-sm font-medium text-gray-600 hidden sm:inline">
+                Olá, <span sec:authentication="name" class="font-semibold text-blue-600">Usuário</span>
+            </span>
+
+            <!-- Botão de Logout -->
+            <form th:action="@{/logout}" method="POST">
+                <button type="submit"
+                    class="text-sm text-red-500 hover:text-red-700 font-medium transition duration-150">
+                    Sair
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal - Lista e Novo Botão -->
+    <main class="max-w-4xl mx-auto space-y-6">
+
+        <!-- Novo Botão -->
+        <div class="flex justify-end">
+            <a th:href="@{/app/tarefas/nova}"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Nova Tarefa
+            </a>
+        </div>
+
+        <!-- Tabela de Tarefas -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/12">
+                                Status</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-8/12">
+                                Descrição</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-3/12">
+                                Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <!-- Iteração do Thymeleaf sobre a lista de tarefas -->
+                        <tr th:each="tarefa : ${tarefas}">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span th:if="${tarefa.concluida}"
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    Concluída
+                                </span>
+                                <span th:unless="${tarefa.concluida}"
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    Pendente
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm font-medium"
+                                th:classappend="${tarefa.concluida} ? 'text-gray-400 line-through' : 'text-gray-900'">
+                                <span th:text="${tarefa.descricao}">Descrição da Tarefa Exemplo</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+
+                                    <!-- Botão de Alternar Status (Chama a função JS) -->
+                                    <button th:onclick="'toggleStatus(\'' + ${tarefa.id} + '\')'"
+                                        th:class="${tarefa.concluida} ? 'text-yellow-600 hover:text-yellow-900' : 'text-green-600 hover:text-green-900'"
+                                        class="action-button" title="Alternar Status">
+                                        <!-- Ícone de Check/Uncheck -->
+                                        <svg th:if="${tarefa.concluida}" class="w-5 h-5" fill="currentColor"
+                                            viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd"></path>
+                                        </svg>
+                                        <svg th:unless="${tarefa.concluida}" class="w-5 h-5" fill="none"
+                                            stroke="currentColor" viewBox="0 0 24 24"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </button>
+
+
+                                    <!-- Botão de Edição (Usa link direto, sem JS) -->
+                                    <a th:href="@{'/app/tarefas/editar/' + ${tarefa.id}}"
+                                        class="text-blue-600 hover:text-blue-900 action-button" title="Editar">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                                            </path>
+                                        </svg>
+                                    </a>
+
+                                    <!-- Botão de Excluir (Chama a função JS) -->
+                                    <button
+                                        th:onclick="'deleteTarefa(\'' + ${tarefa.id} + '\', \'' + ${tarefa.descricao} + '\')'"
+                                        class="text-red-600 hover:text-red-900 action-button" title="Excluir">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                            </path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Mensagem para Lista Vazia -->
+                        <tr th:if="${tarefas.empty}">
+                            <td colspan="3" class="px-6 py-8 text-center text-gray-500 italic">
+                                Você não tem tarefas cadastradas. Crie uma nova acima!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Referência ao arquivo JavaScript externo usando Thymeleaf -->
+    <script th:src="@{/scripts.js}"></script>
+
+</body>
+
+</html>
